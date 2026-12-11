@@ -1,7 +1,7 @@
 import platform
 import psutil
 import json
-
+from datetime import datetime, timezone
 
 def collect_metrics():
     metrics = {
@@ -9,6 +9,7 @@ def collect_metrics():
         "Memory Usage": psutil.virtual_memory().percent,
         "Disk Usage": psutil.disk_usage('C:/').percent
     }
+    metrics["collected_at"] = datetime.now(timezone.utc).isoformat(timespec='seconds')
     return metrics
 
 def main():
