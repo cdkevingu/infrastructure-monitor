@@ -1,0 +1,6 @@
+.venv/
+.venv.before-rename/
+__pycache__/
+*.pyc
+.env
+.env.*
