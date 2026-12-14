@@ -9,7 +9,9 @@ def collect_metrics():
         "Memory Usage": psutil.virtual_memory().percent,
         "Disk Usage": psutil.disk_usage('C:/').percent
     }
-    metrics["collected_at"] = datetime.now(timezone.utc).isoformat(timespec='seconds')
+    collected_at = datetime.now(timezone.utc)
+    metrics["collected_at"] = collected_at.isoformat(timespec='seconds')
+    metrics["uptime_hours"] = int(collected_at.timestamp() - psutil.boot_time()) // 3600
     return metrics
 
 def main():
