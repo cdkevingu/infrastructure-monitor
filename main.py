@@ -12,15 +12,16 @@ def collect_metrics():
     collected_at = datetime.now(timezone.utc)
     metrics["collected_at"] = collected_at.isoformat(timespec='seconds')
     metrics["uptime_hours"] = int(collected_at.timestamp() - psutil.boot_time()) // 3600
+    metrics["host_name"] = platform.node()
+    metrics["os"] = platform.system()
     return metrics
 
 def main():
     metrics = collect_metrics()
     print("Infrastructure Monitor online.")
-    print(platform.system())
-    print(platform.node())
-    for metric, value in metrics.items():
-        print(f"{metric}: {value}")
+    print(f"OS: {metrics['os']}")
+    print(f"Host Name: {metrics['host_name']}")
+    print(f"Uptime: {metrics['uptime_hours']} hours")
 
     print(json.dumps(metrics, indent=4))
 
