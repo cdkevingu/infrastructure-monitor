@@ -29,7 +29,11 @@ def main():
     try:
         metrics = collect_metrics(disk_path=args.disk_path)
     except FileNotFoundError:
-        raise SystemExit(f"Invalid disk path {args.disk_path}")
+        raise SystemExit(f"Disk path not found {args.disk_path}")
+    except OSError as exc:
+        if getattr(exc, "winerror", None) == 123:
+            raise SystemExit(f"Invalid disk path {args.disk_path}")
+        raise
     print("Infrastructure Monitor online.")
     print(f"OS: {metrics['os']}")
     print(f"Host Name: {metrics['host_name']}")
