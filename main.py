@@ -1,13 +1,19 @@
 import platform
 import psutil
 import json
+import argparse
 from datetime import datetime, timezone
 
-def collect_metrics():
+parser = argparse.ArgumentParser(description="Infrastructure Monitor")
+parser.add_argument("--disk-path", help="Path to the disk to monitor")
+
+def collect_metrics(disk_path=None):
+    if disk_path is None:
+        disk_path = 'C:/' if platform.system() == 'Windows' else '/'
     metrics = {
         "CPU Usage": psutil.cpu_percent(interval=1),
         "Memory Usage": psutil.virtual_memory().percent,
-        "Disk Usage": psutil.disk_usage('C:/').percent
+        "Disk Usage": psutil.disk_usage(disk_path).percent
     }
     collected_at = datetime.now(timezone.utc)
     metrics["collected_at"] = collected_at.isoformat(timespec='seconds')
@@ -17,12 +23,13 @@ def collect_metrics():
     return metrics
 
 def main():
-    metrics = collect_metrics()
+    args = parser.parse_args()
+    metrics = collect_metrics(disk_path=args.disk_path)
     print("Infrastructure Monitor online.")
     print(f"OS: {metrics['os']}")
     print(f"Host Name: {metrics['host_name']}")
     print(f"Uptime: {metrics['uptime_hours']} hours")
-
+    print(f"Collected At: {metrics['collected_at']}")
     print(json.dumps(metrics, indent=4))
 
 if __name__ == "__main__":
